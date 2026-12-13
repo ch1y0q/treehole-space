@@ -20,6 +20,7 @@ import { ReplyComposer } from './features/compose/composers';
 import { readReplyDraft, saveReplyDraft, type ReplyDraft } from './features/compose/drafts';
 import { markThreadRead } from './forum-cache';
 import { ReadingContent, readingPreferences, threadNotice } from './features/forum/reading';
+import { initialReplySort, rememberReplySort } from './features/forum/reply-sort';
 import { isThreadNotFound } from './errors';
 import {
   AuthorBadge,
@@ -119,7 +120,7 @@ export function ThreadPage({
   const [subscriptionOpen, setSubscriptionOpen] = useState(false);
   const subscriptionPending = useIsMutating({ mutationKey: ['subscription-write', threadId] }) > 0;
   const [onlyAuthor, setOnlyAuthor] = useState(false);
-  const [postSort, setPostSort] = useState(model.Sort.SORTASC);
+  const [postSort, setPostSort] = useState(() => initialReplySort(initialFloor));
   const [replyDraft, setReplyDraft] = useState<ReplyDraft | null>(null);
   const [draftSaved, setDraftSaved] = useState(true);
   const [sentPost, setSentPost] = useState<PostView | null>(null);
@@ -145,6 +146,13 @@ export function ThreadPage({
     : (replyTo ?? null);
   const editingReply = replyDraft !== null;
   const quotedId = currentReplyTarget?.id;
+
+  function jumpToFloor(floor: string) {
+    scrolledFloor.current = null;
+    setOnlyAuthor(false);
+    setPostSort(model.Sort.SORTASC);
+    setTargetFloor(floor);
+  }
 
   function updateReply(draft: ReplyDraft) {
     setReplyDraft(draft);
@@ -358,6 +366,7 @@ export function ThreadPage({
                     onClick={() => {
                       setTargetFloor('0');
                       setPostSort(sort);
+                      rememberReplySort(sort);
                     }}
                   >
                     {label}
@@ -440,10 +449,7 @@ export function ThreadPage({
           posts={postItems}
           keyPrefix={threadId}
           authorIdentityName={thread.data?.identityName}
-          onJumpToFloor={(floor) => {
-            scrolledFloor.current = null;
-            setTargetFloor(floor);
-          }}
+          onJumpToFloor={jumpToFloor}
           renderActions={(post) => (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <Button
