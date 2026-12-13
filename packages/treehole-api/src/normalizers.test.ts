@@ -56,7 +56,10 @@ describe('protobuf normalizers', () => {
 
   it('keeps profile data limited to the page-facing fields', () => {
     const user = model.User.create({
-      model: { createdAt: { seconds: Long.fromString('1700000000') } },
+      model: {
+        id: Long.fromString('9007199254740995'),
+        createdAt: { seconds: Long.fromString('1700000000') },
+      },
       account: 'alice',
       identities: [
         {
@@ -76,6 +79,7 @@ describe('protobuf normalizers', () => {
     });
 
     expect(normalizeUser(user)).toMatchObject({
+      id: '9007199254740995',
       account: 'alice',
       createdAt: '2023-11-14T22:13:20.000Z',
       identityCount: 2,

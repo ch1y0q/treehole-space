@@ -6,7 +6,7 @@ import { epochTimeToIso } from '@treehole/api';
 import { model } from '@treehole/proto';
 import type { PostReplyView, PostView, ThreadView } from '@treehole/api';
 
-import { categoryBadgeClass, categoryMarkerClass } from '../../shared/category-colors';
+import { categoryBadgeClass } from '../../shared/category-colors';
 import { formatDateTime, formatRelativeTime } from '../../shared/date';
 import { cn } from '../../shared/lib/cn';
 import { MarkdownContent } from '../../shared/markdown/markdown-content';
@@ -240,6 +240,9 @@ export function ThreadReplyList({
         return (
           <li
             id={`post-floor-${post.floor}`}
+            data-reading-floor={
+              post.status === model.PostStatus.POSTSTATUSHIDE ? undefined : post.floor
+            }
             key={post.id || `${keyPrefix}-${index}`}
             className="scroll-mt-24 py-5 first:pt-0"
           >

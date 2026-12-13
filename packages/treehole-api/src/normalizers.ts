@@ -2,6 +2,7 @@ import { model } from '@treehole/proto';
 import Long from 'long';
 
 export interface UserView {
+  readonly id: string;
   readonly setting?: model.Setting.$Properties | null;
   readonly account: string;
   readonly createdAt: string;
@@ -150,6 +151,7 @@ export interface IdentityQuotaView {
 export function normalizeUser(user: model.User.$Properties): UserView {
   const identities = (user.identities ?? []).map(normalizeIdentity);
   return {
+    id: entityId(user.model?.id),
     setting: user.setting ?? null,
     account: user.account ?? '',
     createdAt: timestampToIso(user.model?.createdAt),

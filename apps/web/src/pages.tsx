@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, MessageCircle, Pin, Plus, RefreshCw, Search } from 'lucide-react';
+import { Bell, BookOpen, MessageCircle, Pin, Plus, RefreshCw, Search } from 'lucide-react';
 import { model } from '@treehole/proto';
 
 import {
@@ -21,6 +21,7 @@ import { readReplyDraft, saveReplyDraft, type ReplyDraft } from './features/comp
 import { markThreadRead } from './forum-cache';
 import { ReadingContent, readingPreferences, threadNotice } from './features/forum/reading';
 import { initialReplySort, rememberReplySort } from './features/forum/reply-sort';
+import { useReadingPosition } from './features/history/use-reading-position';
 import { isThreadNotFound } from './errors';
 import {
   AuthorBadge,
@@ -128,8 +129,14 @@ export function ThreadPage({
   const creationPending = useIsMutating({ mutationKey: ['create-post', threadId] }) > 0;
   const moderationPending = useIsMutating({ mutationKey: ['moderation', threadId] }) > 0;
   const queryClient = useQueryClient();
-  const preferences = readingPreferences(useProfile(client).data?.setting);
+  const profile = useProfile(client);
+  const preferences = readingPreferences(profile.data?.setting);
   const thread = useThread(client, threadId);
+  const { previousFloor, onFloorLocated } = useReadingPosition(
+    profile.data?.id,
+    thread.isSuccess ? thread.data.id : undefined,
+    thread.data && !threadNotice(thread.data, preferences) ? thread.data.title : '',
+  );
   useEffect(() => {
     markThreadRead(queryClient, threadId);
   }, [queryClient, threadId]);
@@ -176,9 +183,10 @@ export function ThreadPage({
     const element = document.getElementById('post-floor-' + targetFloor);
     if (element) {
       element.scrollIntoView({ block: 'start' });
+      onFloorLocated(element);
       scrolledFloor.current = targetFloor;
     }
-  }, [targetFloor, posts.data]);
+  }, [targetFloor, posts.data, onFloorLocated]);
 
   if (missing) {
     return (
@@ -210,10 +218,24 @@ export function ThreadPage({
                   {thread.data.title || `主题 ${thread.data.id || threadId}`}
                 </span>
               </h2>
-              <ThreadCategoryLabel
-                categoryId={thread.data.categoryId}
-                categoryName={thread.data.categoryName}
-              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <ThreadCategoryLabel
+                  categoryId={thread.data.categoryId}
+                  categoryName={thread.data.categoryName}
+                />
+                {previousFloor && targetFloor === '0' ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="rounded-full bg-brand-soft text-brand"
+                    onClick={() => jumpToFloor(previousFloor)}
+                  >
+                    <BookOpen size={14} aria-hidden="true" />
+                    从第 {previousFloor} 楼继续读
+                  </Button>
+                ) : null}
+              </div>
             </header>
             <div className="pt-4">
               <header className="flex items-baseline justify-between gap-3">

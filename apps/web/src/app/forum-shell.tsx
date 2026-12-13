@@ -129,6 +129,7 @@ function usePageMeta(): { title: string; back: boolean } {
   if (pathname === '/new') return { title: '发帖', back: true };
   if (pathname.startsWith('/thread/')) return { title: '主题', back: true };
   if (pathname === '/me/settings') return { title: '个人设置', back: true };
+  if (pathname === '/me/history') return { title: '浏览历史', back: true };
   if (pathname === '/me/threads') return { title: '我的发帖', back: true };
   if (pathname === '/me/posts') return { title: '我的回复', back: true };
   if (pathname === '/me/favorites') return { title: '我的收藏', back: true };
